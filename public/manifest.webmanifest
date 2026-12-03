@@ -1,0 +1,25 @@
+{
+  "name": "ВАЗ-21099 · Гаражный помощник",
+  "short_name": "ВАЗ-21099",
+  "description": "Интерактивная инструкция, бортжурнал и багажник запчастей для ВАЗ-21099",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0f17",
+  "theme_color": "#0b0f17",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
