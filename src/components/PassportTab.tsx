@@ -1,6 +1,5 @@
-import { Cloud, CloudOff, Database, RefreshCw, Save } from 'lucide-react';
+import { Cloud, CloudOff, RefreshCw, Save } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { seedSupabaseWithStarterData } from '../lib/garageStore';
 import { clearSupabaseConfig, getSupabaseConfig, saveSupabaseConfig } from '../lib/supabase';
 import type { CarProfile } from '../types';
 
@@ -47,17 +46,6 @@ export function PassportTab({ profile, mode, onSaveProfile, onReconnect }: Passp
       setSyncMsg('Подключено! Данные синхронизируются с общей базой.');
     } catch (err) {
       setSyncMsg(err instanceof Error ? `Ошибка: ${err.message}` : 'Ошибка подключения');
-    }
-  };
-
-  const handleSeedCloud = async () => {
-    setSyncMsg('Заливаю стартовые данные ВАЗ-21099 в Supabase...');
-    try {
-      await seedSupabaseWithStarterData();
-      await onReconnect();
-      setSyncMsg('Готово! Стартовые методички и паспорт залиты в общую базу.');
-    } catch (err) {
-      setSyncMsg(err instanceof Error ? `Ошибка: ${err.message}` : 'Не удалось залить данные');
     }
   };
 
@@ -174,14 +162,9 @@ export function PassportTab({ profile, mode, onSaveProfile, onReconnect }: Passp
             Подключить
           </button>
           {mode === 'supabase' && (
-            <>
-              <button type="button" className="btn-secondary" onClick={handleSeedCloud}>
-                <Database size={16} />
-                Залить стартовые гайды
-              </button>
-              <button
-                type="button"
-                className="btn-danger"
+            <button
+              type="button"
+              className="btn-danger"
                 onClick={async () => {
                   clearSupabaseConfig();
                   setSbUrl('');
@@ -192,7 +175,6 @@ export function PassportTab({ profile, mode, onSaveProfile, onReconnect }: Passp
               >
                 Отключить
               </button>
-            </>
           )}
         </div>
 
