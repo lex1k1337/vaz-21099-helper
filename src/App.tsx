@@ -1,7 +1,8 @@
-import { BookOpen, Car, ClipboardList, Cloud, CloudOff, Package, RefreshCw } from 'lucide-react';
+import { BookOpen, Car, ClipboardList, Cloud, CloudOff, Package, RefreshCw, Sparkles } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { GuidesTab } from './components/GuidesTab';
 import { LogsTab } from './components/LogsTab';
+import { MechanicModal } from './components/MechanicModal';
 import { PassportTab } from './components/PassportTab';
 import { TrunkTab } from './components/TrunkTab';
 import {
@@ -23,6 +24,7 @@ type Tab = 'guides' | 'logs' | 'trunk' | 'passport';
 
 export function App() {
   const [tab, setTab] = useState<Tab>('guides');
+  const [mechanicOpen, setMechanicOpen] = useState(false);
   const [data, setData] = useState<GarageSnapshot>(() => loadLocalSnapshot());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -142,6 +144,16 @@ export function App() {
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
           <button
             type="button"
+            className="btn-secondary"
+            style={{ minHeight: 34, padding: '0.25rem 0.6rem', fontSize: '0.78rem', color: 'var(--accent)', borderColor: 'rgba(249,115,22,0.4)' }}
+            onClick={() => setMechanicOpen(true)}
+            title="Спросить ИИ-механика"
+          >
+            <Sparkles size={14} />
+            Механик
+          </button>
+          <button
+            type="button"
             className={`sync-pill ${data.mode === 'supabase' ? 'cloud' : 'local'}`}
             onClick={() => setTab('passport')}
             title="Настройки синхронизации"
@@ -240,6 +252,14 @@ export function App() {
           </button>
         </div>
       </nav>
+
+      <MechanicModal
+        open={mechanicOpen}
+        onClose={() => setMechanicOpen(false)}
+        profile={data.profile}
+        logs={data.logs}
+        guides={data.guides}
+      />
     </div>
   );
 }

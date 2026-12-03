@@ -7,11 +7,13 @@ import {
   Pencil,
   Plus,
   Search,
+  Sparkles,
   Trash2,
   Video,
   Wrench,
 } from 'lucide-react';
 import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { parseGuideWithAI } from '../lib/aiGarage';
 import { uploadGuidePhoto } from '../lib/garageStore';
 import {
   CATEGORIES,
@@ -58,6 +60,12 @@ export function GuidesTab({ guides, onSaveGuide, onDeleteGuide }: GuidesTabProps
   const [partsText, setPartsText] = useState('');
   const [videosText, setVideosText] = useState('');
 
+  // AI auto-fill state
+  const [aiUrl, setAiUrl] = useState('');
+  const [aiRaw, setAiRaw] = useState('');
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState('');
+
   const activeGuide = guides.find((g) => g.id === activeGuideId) || null;
 
   const filtered = guides.filter((g) => {
@@ -94,6 +102,40 @@ export function GuidesTab({ guides, onSaveGuide, onDeleteGuide }: GuidesTabProps
         .map((v) => [v.title, v.url, v.timestamp || ''].filter(Boolean).join(' | '))
         .join('\n')
     );
+    setAiUrl('');
+    setAiRaw('');
+    setAiError('');
+  };
+
+  const handleAiParse = async () => {
+    if (!editingGuide || (!aiUrl.trim() && !aiRaw.trim())) return;
+    setAiLoading(true);
+    setAiError('');
+    try {
+      const draft = await parseGuideWithAI({ url: aiUrl.trim(), rawText: aiRaw.trim() });
+      setEditingGuide({
+        ...editingGuide,
+        title: draft.title || editingGuide.title,
+        category: draft.category,
+        warnings: draft.warnings || editingGuide.warnings,
+      });
+      setToolsText(draft.tools.join('\n'));
+      setStepsText(draft.steps.join('\n'));
+      setPartsText(
+        draft.parts
+          .map((p) => [p.name, p.code || '', p.brandNote || ''].filter(Boolean).join(' | '))
+          .join('\n')
+      );
+      setVideosText(
+        draft.videoLinks
+          .map((v) => [v.title, v.url, v.timestamp || ''].filter(Boolean).join(' | '))
+          .join('\n')
+      );
+    } catch (err) {
+      setAiError(err instanceof Error ? err.message : 'Не удалось распарсить');
+    } finally {
+      setAiLoading(false);
+    }
   };
 
   const handleSaveForm = async (e: FormEvent) => {
@@ -508,6 +550,65 @@ export function GuidesTab({ guides, onSaveGuide, onDeleteGuide }: GuidesTabProps
       >
         {editingGuide && (
           <form onSubmit={handleSaveForm}>
+            <div
+              style={{
+                background: 'var(--bg)',
+                border: '1px solid var(--border)',
+                borderRadius: 12,
+                padding: '0.85rem',
+                marginBottom: '1rem',
+              }}
+            >
+              <div
+                style={{
+                  fontWeight: 700,
+                  fontSize: '0.92rem',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.4rem',
+                  marginBottom: '0.55rem',
+                  color: 'var(--accent)',
+                }}
+              >
+                <Sparkles size={16} /> Заполнить через ИИ (ссылка или заметки)
+              </div>
+              <div className="form-field" style={{ marginBottom: '0.55rem' }}>
+                <label htmlFor="ai-url">Ссылка на статью (Drive2, Twokarburators и т.д.)</label>
+                <input
+                  id="ai-url"
+                  type="url"
+                  placeholder="https://..."
+                  value={aiUrl}
+                  onChange={(e) => setAiUrl(e.target.value)}
+                />
+              </div>
+              <div className="form-field" style={{ marginBottom: '0.6rem' }}>
+                <label htmlFor="ai-raw">Или сырой текст / свои заметки</label>
+                <textarea
+                  id="ai-raw"
+                  style={{ minHeight: 64 }}
+                  placeholder="Например: меняли краб, ключ на 10, сломали шпильку..."
+                  value={aiRaw}
+                  onChange={(e) => setAiRaw(e.target.value)}
+                />
+              </div>
+              {aiError && (
+                <div className="warning-box" style={{ marginBottom: '0.6rem', padding: '0.55rem' }}>
+                  {aiError}
+                </div>
+              )}
+              <button
+                type="button"
+                className="btn-secondary"
+                style={{ width: '100%' }}
+                disabled={aiLoading || (!aiUrl.trim() && !aiRaw.trim())}
+                onClick={handleAiParse}
+              >
+                <Sparkles size={16} />
+                {aiLoading ? 'Читаю и раскладываю по полкам...' : 'Распарсить через ИИ'}
+              </button>
+            </div>
+
             <div className="form-field">
               <label htmlFor="g-title">Название *</label>
               <input
