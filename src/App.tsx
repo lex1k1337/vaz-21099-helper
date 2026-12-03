@@ -137,7 +137,7 @@ export function App() {
             {data.profile.title}
           </h1>
           <div className="topbar-sub">
-            {data.profile.mileage.toLocaleString('ru-RU')} км · Карб · Низкая панель
+            {data.profile.mileage.toLocaleString('ru-RU')} км · Карб · {data.profile.panel}
           </div>
         </div>
 

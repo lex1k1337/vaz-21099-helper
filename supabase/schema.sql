@@ -6,7 +6,7 @@ create table if not exists car_profile (
   title text not null default 'ВАЗ-21099 (Карбюратор, низкая панель)',
   mileage integer not null default 148500,
   engine text not null default '21083 (1.5 л, 8 кл, карбюратор Солекс)',
-  panel text not null default 'Низкая панель (2108)',
+  panel text not null default 'Высокая панель',
   fuse_box text not null default '17.3722 (старый) / 2114-3722010 (новый)',
   specs jsonb not null default '[]'::jsonb,
   notes text not null default '',

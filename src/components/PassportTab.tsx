@@ -12,6 +12,7 @@ interface PassportTabProps {
 
 export function PassportTab({ profile, mode, onSaveProfile, onReconnect }: PassportTabProps) {
   const [mileage, setMileage] = useState(String(profile.mileage));
+  const [panel, setPanel] = useState(profile.panel);
   const [fuseBox, setFuseBox] = useState(profile.fuseBox);
   const [notes, setNotes] = useState(profile.notes);
   const [saving, setSaving] = useState(false);
@@ -28,6 +29,7 @@ export function PassportTab({ profile, mode, onSaveProfile, onReconnect }: Passp
       await onSaveProfile({
         ...profile,
         mileage: Number(mileage) || profile.mileage,
+        panel: panel.trim() || profile.panel,
         fuseBox: fuseBox.trim(),
         notes: notes.trim(),
       });
@@ -66,6 +68,15 @@ export function PassportTab({ profile, mode, onSaveProfile, onReconnect }: Passp
         </div>
 
         <div className="form-field">
+          <label htmlFor="car-panel">Панель приборов</label>
+          <select id="car-panel" value={panel} onChange={(e) => setPanel(e.target.value)}>
+            <option value="Высокая панель">Высокая панель</option>
+            <option value="Низкая панель">Низкая панель</option>
+            <option value="Европанель">Европанель</option>
+          </select>
+        </div>
+
+        <div className="form-field">
           <label htmlFor="car-fuse">Монтажный блок (ЧЯ)</label>
           <input
             id="car-fuse"
@@ -91,7 +102,7 @@ export function PassportTab({ profile, mode, onSaveProfile, onReconnect }: Passp
 
       <div className="card">
         <h2 style={{ margin: '0 0 0.65rem', fontSize: '1.05rem' }}>
-          Шпаргалка (21083 карб, низкая панель)
+          Шпаргалка (21083 карб, {profile.panel})
         </h2>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
           {profile.specs.map((sp, i) => (

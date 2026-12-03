@@ -46,7 +46,7 @@ export function MechanicModal({ open, onClose, profile, logs, guides }: Mechanic
     <ModalDialog open={open} onClose={onClose} title="ИИ-Механик по ВАЗ-21099">
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
         <div className="muted" style={{ fontSize: '0.82rem' }}>
-          Знает ваш паспорт ({profile.mileage.toLocaleString('ru-RU')} км, карб 21083, низкая панель) и{' '}
+          Знает ваш паспорт ({profile.mileage.toLocaleString('ru-RU')} км, карб 21083, {profile.panel}) и{' '}
           {logs.length} последних записей из бортжурнала.
         </div>
 
