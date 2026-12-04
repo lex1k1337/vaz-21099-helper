@@ -3,6 +3,7 @@ import {
   Camera,
   CheckCircle2,
   Circle,
+  Download,
   ExternalLink,
   Pencil,
   Plus,
@@ -14,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { parseGuideWithAI } from '../lib/aiGarage';
+import { downloadGuideAsHtml } from '../lib/exportGuide';
 import { uploadGuidePhoto } from '../lib/garageStore';
 import {
   CATEGORIES,
@@ -389,7 +391,16 @@ export function GuidesTab({ guides, onSaveGuide, onDeleteGuide }: GuidesTabProps
                   {STATUS_LABELS[activeGuide.status]} (сменить)
                 </button>
               </div>
-              <div style={{ display: 'flex', gap: '0.4rem' }}>
+              <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => downloadGuideAsHtml(activeGuide)}
+                  title="Скачать автономный HTML-файл для чтения без интернета"
+                >
+                  <Download size={16} />
+                  HTML
+                </button>
                 <button
                   type="button"
                   className="btn-secondary"

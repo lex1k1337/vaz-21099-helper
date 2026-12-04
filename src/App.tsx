@@ -27,19 +27,24 @@ export function App() {
   const [mechanicOpen, setMechanicOpen] = useState(false);
   const [data, setData] = useState<GarageSnapshot>(() => loadLocalSnapshot());
   const [loading, setLoading] = useState(true);
+  const [offlineFallback, setOfflineFallback] = useState(false);
   const [error, setError] = useState('');
 
   const refresh = useCallback(async () => {
     setLoading(true);
     setError('');
+    setOfflineFallback(false);
     try {
       const snap = await loadGarageData();
       setData(snap);
-      if (snap.mode === 'local') {
-        saveLocalSnapshot(snap);
-      }
+      // Всегда держим свежую оффлайн-копию на телефоне
+      saveLocalSnapshot(snap);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Ошибка загрузки данных');
+      // Если нет интернета — работаем с последним локальным кэшем без паники
+      const cached = loadLocalSnapshot();
+      setData({ ...cached, mode: 'local' });
+      setOfflineFallback(true);
+      setError(err instanceof Error ? err.message : 'Нет связи с сервером');
     } finally {
       setLoading(false);
     }
@@ -52,11 +57,23 @@ export function App() {
   const updateLocalAndState = (updater: (prev: GarageSnapshot) => GarageSnapshot) => {
     setData((prev) => {
       const next = updater(prev);
-      if (next.mode === 'local') {
-        saveLocalSnapshot(next);
-      }
+      saveLocalSnapshot(next);
       return next;
     });
+  };
+
+  const handleImportSnapshot = async (imported: Omit<GarageSnapshot, 'mode'>) => {
+    const next: GarageSnapshot = { ...imported, mode: data.mode };
+    setData(next);
+    saveLocalSnapshot(next);
+    if (data.mode === 'supabase') {
+      await upsertProfileRemote(imported.profile);
+      await Promise.all([
+        ...imported.guides.map((g) => upsertGuideRemote(g)),
+        ...imported.logs.map((l) => upsertLogRemote(l)),
+        ...imported.trunk.map((p) => upsertTrunkPartRemote(p)),
+      ]);
+    }
   };
 
   const handleSaveGuide = async (guide: Guide) => {
@@ -159,7 +176,7 @@ export function App() {
             title="Настройки синхронизации"
           >
             {data.mode === 'supabase' ? <Cloud size={14} /> : <CloudOff size={14} />}
-            {data.mode === 'supabase' ? 'Общая БД' : 'Локально'}
+            {data.mode === 'supabase' ? 'Общая БД' : offlineFallback ? 'Оффлайн (кэш)' : 'Локально'}
           </button>
           <button
             type="button"
@@ -177,7 +194,9 @@ export function App() {
       <main className="main-content">
         {error && (
           <div className="warning-box">
-            Ошибка синхронизации: {error}
+            {offlineFallback
+              ? 'Нет интернета — открыта локальная оффлайн-копия с устройства.'
+              : `Ошибка синхронизации: ${error}`}
           </div>
         )}
 
@@ -209,8 +228,10 @@ export function App() {
         {tab === 'passport' && (
           <PassportTab
             profile={data.profile}
+            snapshot={data}
             mode={data.mode}
             onSaveProfile={handleSaveProfile}
+            onImportSnapshot={handleImportSnapshot}
             onReconnect={refresh}
           />
         )}

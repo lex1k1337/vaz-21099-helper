@@ -1,16 +1,26 @@
-import { Cloud, CloudOff, RefreshCw, Save } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { Cloud, CloudOff, Download, RefreshCw, Save, Upload } from 'lucide-react';
+import { useState, type ChangeEvent, type FormEvent } from 'react';
+import type { GarageSnapshot } from '../lib/garageStore';
 import { clearSupabaseConfig, getSupabaseConfig, saveSupabaseConfig } from '../lib/supabase';
 import type { CarProfile } from '../types';
 
 interface PassportTabProps {
   profile: CarProfile;
+  snapshot: GarageSnapshot;
   mode: 'supabase' | 'local';
   onSaveProfile: (profile: CarProfile) => Promise<void>;
+  onImportSnapshot: (data: Omit<GarageSnapshot, 'mode'>) => Promise<void>;
   onReconnect: () => Promise<void>;
 }
 
-export function PassportTab({ profile, mode, onSaveProfile, onReconnect }: PassportTabProps) {
+export function PassportTab({
+  profile,
+  snapshot,
+  mode,
+  onSaveProfile,
+  onImportSnapshot,
+  onReconnect,
+}: PassportTabProps) {
   const [mileage, setMileage] = useState(String(profile.mileage));
   const [panel, setPanel] = useState(profile.panel);
   const [fuseBox, setFuseBox] = useState(profile.fuseBox);
@@ -21,6 +31,47 @@ export function PassportTab({ profile, mode, onSaveProfile, onReconnect }: Passp
   const [sbUrl, setSbUrl] = useState(initialCfg.url);
   const [sbKey, setSbKey] = useState(initialCfg.anonKey);
   const [syncMsg, setSyncMsg] = useState('');
+  const [backupMsg, setBackupMsg] = useState('');
+
+  const handleExportJson = () => {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      profile: snapshot.profile,
+      guides: snapshot.guides,
+      logs: snapshot.logs,
+      trunk: snapshot.trunk,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `vaz-21099-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    setBackupMsg('Бэкап скачан!');
+  };
+
+  const handleImportJson = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if (!parsed?.profile || !Array.isArray(parsed?.guides)) {
+        throw new Error('Неверный формат файла бэкапа');
+      }
+      await onImportSnapshot({
+        profile: parsed.profile,
+        guides: parsed.guides,
+        logs: Array.isArray(parsed.logs) ? parsed.logs : [],
+        trunk: Array.isArray(parsed.trunk) ? parsed.trunk : [],
+      });
+      setBackupMsg(`Загружено гайдов: ${parsed.guides.length}`);
+    } catch (err) {
+      setBackupMsg(err instanceof Error ? `Ошибка: ${err.message}` : 'Не удалось прочитать JSON');
+    } finally {
+      e.target.value = '';
+    }
+  };
 
   const handleSaveProfile = async (e: FormEvent) => {
     e.preventDefault();
@@ -195,6 +246,30 @@ export function PassportTab({ profile, mode, onSaveProfile, onReconnect }: Passp
           </div>
         )}
       </form>
+
+      <div className="card">
+        <h2 style={{ margin: '0 0 0.5rem', fontSize: '1.05rem' }}>Бэкап и оффлайн (.json)</h2>
+        <p className="muted" style={{ marginTop: 0 }}>
+          Скачай всю базу одним файлом на телефон: если в гараже сбросится кэш без интернета, можно
+          загрузить её обратно прямо в приложение.
+        </p>
+        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+          <button type="button" className="btn-secondary" style={{ flex: 1 }} onClick={handleExportJson}>
+            <Download size={16} />
+            Скачать всё (.json)
+          </button>
+          <label className="btn-secondary" style={{ flex: 1, cursor: 'pointer' }}>
+            <Upload size={16} />
+            Загрузить (.json)
+            <input type="file" accept="application/json,.json" style={{ display: 'none' }} onChange={handleImportJson} />
+          </label>
+        </div>
+        {backupMsg && (
+          <div className="muted" style={{ marginTop: '0.55rem', color: '#86efac' }}>
+            {backupMsg}
+          </div>
+        )}
+      </div>
 
       <div className="muted" style={{ textAlign: 'center', fontSize: '0.78rem', paddingBottom: '0.5rem' }}>
         ВАЗ-21099 · Гаражный помощник · v{__APP_VERSION__}
