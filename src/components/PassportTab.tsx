@@ -195,6 +195,10 @@ export function PassportTab({ profile, mode, onSaveProfile, onReconnect }: Passp
           </div>
         )}
       </form>
+
+      <div className="muted" style={{ textAlign: 'center', fontSize: '0.78rem', paddingBottom: '0.5rem' }}>
+        ВАЗ-21099 · Гаражный помощник · v{__APP_VERSION__}
+      </div>
     </>
   );
 }
