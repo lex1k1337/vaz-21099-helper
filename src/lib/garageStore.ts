@@ -100,6 +100,16 @@ export async function uploadGuidePhoto(file: File, guideId: string): Promise<str
   return data.publicUrl;
 }
 
+export async function deleteGuidePhoto(url: string): Promise<void> {
+  const client = createSupabaseClient();
+  if (!client) return;
+  const marker = '/guide-photos/';
+  const idx = url.indexOf(marker);
+  if (idx === -1) return;
+  const path = decodeURIComponent(url.slice(idx + marker.length).split('?')[0]);
+  await client.storage.from('guide-photos').remove([path]);
+}
+
 export async function loadGarageData(): Promise<GarageSnapshot> {
   const client = createSupabaseClient();
   if (!client) {

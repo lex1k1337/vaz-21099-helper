@@ -12,11 +12,12 @@ import {
   Trash2,
   Video,
   Wrench,
+  X,
 } from 'lucide-react';
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { parseGuideWithAI } from '../lib/aiGarage';
 import { downloadGuideAsHtml } from '../lib/exportGuide';
-import { uploadGuidePhoto } from '../lib/garageStore';
+import { deleteGuidePhoto, uploadGuidePhoto } from '../lib/garageStore';
 import {
   CATEGORIES,
   STATUS_LABELS,
@@ -567,9 +568,38 @@ export function GuidesTab({ guides, onSaveGuide, onDeleteGuide }: GuidesTabProps
               {activeGuide.photos.length > 0 && (
                 <div className="photo-grid">
                   {activeGuide.photos.map((src, i) => (
-                    <a key={i} href={src} target="_blank" rel="noreferrer" className="photo-thumb">
-                      <img src={src} alt={`Фото ${i + 1}`} loading="lazy" />
-                    </a>
+                    <div key={i} className="photo-thumb">
+                      <a href={src} target="_blank" rel="noreferrer" style={{ display: 'block', width: '100%', height: '100%' }}>
+                        <img src={src} alt={`Фото ${i + 1}`} loading="lazy" />
+                      </a>
+                      <button
+                        type="button"
+                        aria-label={`Удалить фото ${i + 1}`}
+                        onClick={async () => {
+                          if (!confirm('Удалить это фото?')) return;
+                          await deleteGuidePhoto(src);
+                          await onSaveGuide({
+                            ...activeGuide,
+                            photos: activeGuide.photos.filter((_, idx) => idx !== i),
+                            updatedAt: new Date().toISOString().slice(0, 10),
+                          });
+                        }}
+                        style={{
+                          position: 'absolute',
+                          top: 6,
+                          right: 6,
+                          minHeight: 28,
+                          width: 28,
+                          padding: 0,
+                          borderRadius: '50%',
+                          background: 'rgba(11, 15, 23, 0.82)',
+                          border: '1px solid rgba(239, 68, 68, 0.65)',
+                          color: '#fca5a5',
+                        }}
+                      >
+                        <X size={14} />
+                      </button>
+                    </div>
                   ))}
                 </div>
               )}
