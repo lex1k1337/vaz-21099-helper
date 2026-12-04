@@ -52,7 +52,7 @@ export const CAR_ZONES: Record<string, CarZone> = {
     id: 'rear_susp',
     label: 'Задняя ходовка и тормоза',
     category: 'Ходовка и Тормоза',
-    keywords: ['барабан', 'ручник', 'трос', 'балка', 'амортизатор', 'пружин', 'задн', 'колодк', 'подшипник', 'колес'],
+    keywords: ['барабан', 'ручник', 'трос ручник', 'балка', 'амортизатор', 'пружин', 'колдун', 'задн', 'подшипник'],
   },
   body: {
     id: 'body',
@@ -75,21 +75,20 @@ export const CAR_ZONES: Record<string, CarZone> = {
 };
 
 export function matchGuidesForZone(guides: Guide[], zone: CarZone): Guide[] {
-  const kwMatches = guides.filter((g) => {
+  // 1. Сначала отсекаем по категории узла (чтобы печка и дворники не лезли в ходовку)
+  const inCategory = guides.filter((g) => g.category === zone.category);
+
+  // 2. Внутри категории ищем точное совпадение по ключевым словам зоны (в названии, запчастях и граблях)
+  return inCategory.filter((g) => {
     const hay = [
       g.title,
       g.warnings,
-      ...g.tools,
-      ...g.parts.map((p) => `${p.name} ${p.code || ''} ${p.brandNote || ''}`),
-      ...g.steps.map((s) => s.text),
+      ...g.parts.map((p) => `${p.name} ${p.code || ''}`),
     ]
       .join(' ')
       .toLowerCase();
     return zone.keywords.some((kw) => hay.includes(kw));
   });
-
-  if (kwMatches.length > 0) return kwMatches;
-  return guides.filter((g) => g.category === zone.category);
 }
 
 interface CarBlueprintProps {
