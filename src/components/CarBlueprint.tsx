@@ -174,7 +174,7 @@ export function CarBlueprint({ guides, selectedZoneId, onSelectZone }: CarBluepr
           >
             {view === 'side' && (
               <svg viewBox="0 0 612 224" width="100%" style={{ display: 'block', maxHeight: 210 }}>
-                <image href="./vaz-side.png" x="0" y="0" width="612" height="224" />
+                <image href="./vaz-side.png?v=2" x="0" y="0" width="612" height="224" />
 
                 {/* Задние фонари (слева) */}
                 <g onClick={() => toggleZone('rear_lights')} role="button" tabIndex={0} aria-label="Задние фонари и багажник">
@@ -234,7 +234,7 @@ export function CarBlueprint({ guides, selectedZoneId, onSelectZone }: CarBluepr
 
             {view === 'front' && (
               <svg viewBox="0 0 256 222" width="100%" style={{ display: 'block', maxHeight: 210 }}>
-                <image href="./vaz-front.png" x="0" y="0" width="256" height="222" />
+                <image href="./vaz-front.png?v=2" x="0" y="0" width="256" height="222" />
 
                 <g onClick={() => toggleZone('wipers')} role="button" tabIndex={0} aria-label="Дворники и лобовое">
                   <rect x="34" y="18" width="188" height="58" rx="6" style={zoneStyle('wipers', 0.9)} />
@@ -266,7 +266,7 @@ export function CarBlueprint({ guides, selectedZoneId, onSelectZone }: CarBluepr
 
             {view === 'rear' && (
               <svg viewBox="0 0 256 220" width="100%" style={{ display: 'block', maxHeight: 210 }}>
-                <image href="./vaz-rear.png" x="0" y="0" width="256" height="220" />
+                <image href="./vaz-rear.png?v=2" x="0" y="0" width="256" height="220" />
 
                 <g onClick={() => toggleZone('rear_lights')} role="button" tabIndex={0} aria-label="Левый фонарь">
                   <rect x="24" y="100" width="62" height="28" rx="5" style={zoneStyle('rear_lights', 0.9)} />
@@ -298,7 +298,7 @@ export function CarBlueprint({ guides, selectedZoneId, onSelectZone }: CarBluepr
 
             {view === 'top' && (
               <svg viewBox="0 0 612 248" width="100%" style={{ display: 'block', maxHeight: 210 }}>
-                <image href="./vaz-top.png" x="0" y="0" width="612" height="248" />
+                <image href="./vaz-top.png?v=2" x="0" y="0" width="612" height="248" />
 
                 {/* Выхлоп / бак (слева) */}
                 <g onClick={() => toggleZone('exhaust')} role="button" tabIndex={0} aria-label="Бак и выхлоп">
