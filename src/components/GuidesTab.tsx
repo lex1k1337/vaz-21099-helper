@@ -24,6 +24,7 @@ import {
   type GuideStatus,
   type VideoLink,
 } from '../types';
+import { CAR_ZONES, CarBlueprint, matchGuidesForZone } from './CarBlueprint';
 import { ModalDialog } from './Dialog';
 
 interface GuidesTabProps {
@@ -50,6 +51,7 @@ export function GuidesTab({ guides, onSaveGuide, onDeleteGuide }: GuidesTabProps
   const [query, setQuery] = useState('');
   const [catFilter, setCatFilter] = useState<Category | 'Все'>('Все');
   const [statusFilter, setStatusFilter] = useState<GuideStatus | 'all'>('all');
+  const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null);
   const [activeGuideId, setActiveGuideId] = useState<string | null>(null);
   const [editingGuide, setEditingGuide] = useState<Guide | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -67,8 +69,10 @@ export function GuidesTab({ guides, onSaveGuide, onDeleteGuide }: GuidesTabProps
   const [aiError, setAiError] = useState('');
 
   const activeGuide = guides.find((g) => g.id === activeGuideId) || null;
+  const activeZone = selectedZoneId ? CAR_ZONES[selectedZoneId] : null;
+  const zonePool = activeZone ? matchGuidesForZone(guides, activeZone) : guides;
 
-  const filtered = guides.filter((g) => {
+  const filtered = zonePool.filter((g) => {
     if (catFilter !== 'Все' && g.category !== catFilter) return false;
     if (statusFilter !== 'all' && g.status !== statusFilter) return false;
     if (query.trim()) {
@@ -87,8 +91,10 @@ export function GuidesTab({ guides, onSaveGuide, onDeleteGuide }: GuidesTabProps
     return true;
   });
 
-  const openEditor = (guide?: Guide) => {
-    const target = guide ? structuredClone(guide) : EMPTY_GUIDE();
+  const openEditor = (guide?: Guide, defaultCategory?: Category) => {
+    const target = guide
+      ? structuredClone(guide)
+      : { ...EMPTY_GUIDE(), ...(defaultCategory ? { category: defaultCategory } : {}) };
     setEditingGuide(target);
     setToolsText(target.tools.join('\n'));
     setStepsText(target.steps.map((s) => s.text).join('\n'));
@@ -288,12 +294,31 @@ export function GuidesTab({ guides, onSaveGuide, onDeleteGuide }: GuidesTabProps
         ))}
       </div>
 
+      <CarBlueprint
+        guides={guides}
+        selectedZoneId={selectedZoneId}
+        onSelectZone={setSelectedZoneId}
+      />
+
       {filtered.length === 0 ? (
         <div className="card" style={{ textAlign: 'center', padding: '2rem 1rem' }}>
           <p style={{ margin: 0, fontWeight: 600 }}>Методичек не найдено</p>
           <p className="muted" style={{ marginTop: '0.35rem' }}>
-            Попробуй сбросить фильтр или добавь первую инструкцию.
+            {activeZone
+              ? `По зоне «${activeZone.label}» пока нет подходящих гайдов.`
+              : 'Попробуй сбросить фильтр или добавь первую инструкцию.'}
           </p>
+          {activeZone && (
+            <button
+              type="button"
+              className="btn-primary"
+              style={{ marginTop: '0.75rem' }}
+              onClick={() => openEditor(undefined, activeZone.category)}
+            >
+              <Plus size={18} />
+              Создать гайд ({activeZone.category})
+            </button>
+          )}
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
