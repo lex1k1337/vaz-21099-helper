@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vaz-21099-v4';
+const CACHE_NAME = 'vaz-21099-v5';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
