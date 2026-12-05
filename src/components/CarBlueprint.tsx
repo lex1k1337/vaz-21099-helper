@@ -14,15 +14,15 @@ export interface CarZone {
 export const CAR_ZONES: Record<string, CarZone> = {
   engine: {
     id: 'engine',
-    label: 'Движок и Карб (под капотом)',
+    label: 'Движок и Карб',
     category: 'Движок и Карб',
-    keywords: ['карб', 'солекс', 'двиг', 'мотор', 'грм', 'свеч', 'эмк', 'хх', 'холост', 'клапан', 'масл', 'термостат', 'трамбл'],
+    keywords: ['карб', 'солекс', 'двиг', 'мотор', 'грм', 'свеч', 'эмк', 'хх', 'холост', 'клапан', 'масл', 'термостат', 'трамбл', 'радиатор', 'охлажд'],
   },
   headlights: {
     id: 'headlights',
-    label: 'Фары и передняя оптика',
+    label: 'Фары и поворотники',
     category: 'Электрика / ЧЯ',
-    keywords: ['фар', 'ламп', 'свет', 'поворот', 'габарит', 'масс', 'реле'],
+    keywords: ['фар', 'ламп', 'ближн', 'дальн', 'поворот', 'габарит', 'птф'],
   },
   wipers: {
     id: 'wipers',
@@ -32,33 +32,33 @@ export const CAR_ZONES: Record<string, CarZone> = {
   },
   chya: {
     id: 'chya',
-    label: 'Монтажный блок (ЧЯ) и проводка',
+    label: 'Электрика, ЧЯ и проводка',
     category: 'Электрика / ЧЯ',
-    keywords: ['чя', 'блок', 'предохранител', 'реле', 'провод', 'масс', 'акб', 'генератор', 'стартер'],
+    keywords: ['чя', 'монтажный блок', 'предохранител', 'реле', 'провод', 'масс', 'акб', 'генератор', 'стартер', 'электрооборуд', 'схем', 'зажиган', 'вентилятор'],
   },
   interior: {
     id: 'interior',
-    label: 'Салон, печка и панель',
+    label: 'Салон и Печка',
     category: 'Салон и Печка',
-    keywords: ['печк', 'кран', 'панел', 'торпед', 'салон', 'прибор', 'трос', 'радиатор печ'],
+    keywords: ['печк', 'кран', 'панел', 'торпед', 'салон', 'прибор', 'магнитол', 'музык', 'сиден', 'руль', 'подсветк'],
   },
   front_susp: {
     id: 'front_susp',
     label: 'Передняя ходовка и тормоза',
     category: 'Ходовка и Тормоза',
-    keywords: ['стойк', 'шаров', 'шрус', 'гранат', 'тормоз', 'суппорт', 'колодк', 'рулев', 'краб', 'рычаг', 'подшипник', 'колес'],
+    keywords: ['стойк', 'шаров', 'шрус', 'гранат', 'суппорт', 'рулев', 'краб', 'рычаг', 'передн', 'ступиц', 'диск'],
   },
   rear_susp: {
     id: 'rear_susp',
     label: 'Задняя ходовка и тормоза',
     category: 'Ходовка и Тормоза',
-    keywords: ['барабан', 'ручник', 'трос ручник', 'балка', 'амортизатор', 'пружин', 'колдун', 'задн', 'подшипник'],
+    keywords: ['барабан', 'ручник', 'трос ручник', 'балка', 'амортизатор', 'пружин', 'колдун', 'задн'],
   },
   body: {
     id: 'body',
-    label: 'Кузов, двери и пороги',
+    label: 'Кузов, двери и багажник',
     category: 'Кузов',
-    keywords: ['двер', 'порог', 'кузов', 'замок', 'ручк', 'стеклопод', 'арк', 'днищ', 'багажник'],
+    keywords: ['двер', 'порог', 'кузов', 'замок', 'ручк', 'стеклопод', 'арк', 'днищ', 'багажник', 'крышк', 'стекл'],
   },
   bumpers: {
     id: 'bumpers',
@@ -68,32 +68,86 @@ export const CAR_ZONES: Record<string, CarZone> = {
   },
   rear_lights: {
     id: 'rear_lights',
-    label: 'Задние фонари и багажник',
+    label: 'Задние фонари',
     category: 'Электрика / ЧЯ',
-    keywords: ['фонар', 'стоп', 'задн', 'багажник', 'подсветк', 'плат'],
+    keywords: ['фонар', 'стоп', 'задний ход', 'подсветк номер', 'плат'],
   },
   exhaust: {
     id: 'exhaust',
     label: 'Выхлоп и топливный бак',
     category: 'Движок и Карб',
-    keywords: ['глушител', 'выхлоп', 'резонатор', 'штаны', 'бак', 'бензо', 'топлив'],
+    keywords: ['глушител', 'выхлоп', 'резонатор', 'штаны', 'топливный бак', 'бензобак', 'бензопровод'],
   },
 };
 
+function guideSearchText(g: Guide): string {
+  return [
+    g.title,
+    g.warnings,
+    ...g.tools,
+    ...g.parts.map((p) => `${p.name} ${p.code || ''} ${p.brandNote || ''}`),
+    ...g.steps.map((s) => s.text),
+  ]
+    .join(' ')
+    .toLowerCase();
+}
+
 export function matchGuidesForZone(guides: Guide[], zone: CarZone): Guide[] {
-  // 1. Сначала отсекаем по категории узла (чтобы печка и дворники не лезли в ходовку)
+  // 1. Сначала отсекаем строго по категории узла
   const inCategory = guides.filter((g) => g.category === zone.category);
 
-  // 2. Внутри категории ищем точное совпадение по ключевым словам зоны (в названии, запчастях и граблях)
+  // Для «Салон и Печка» зона единственная — отдаём все гайды этой категории без потерь
+  if (zone.id === 'interior') {
+    return inCategory;
+  }
+
+  // Для «Движок и Карб» отдаём всё, кроме чисто выхлопа/бака
+  if (zone.id === 'engine') {
+    const exhaustKws = CAR_ZONES.exhaust.keywords;
+    return inCategory.filter((g) => {
+      const titleLower = g.title.toLowerCase();
+      return !exhaustKws.some((kw) => titleLower.includes(kw));
+    });
+  }
+
+  // Для «Кузов, двери и багажник» отдаём всё, кроме чисто бамперов
+  if (zone.id === 'body') {
+    const bumperKws = CAR_ZONES.bumpers.keywords;
+    return inCategory.filter((g) => {
+      const titleLower = g.title.toLowerCase();
+      return !bumperKws.some((kw) => titleLower.includes(kw));
+    });
+  }
+
+  // Для «Электрика, ЧЯ и проводка» показываем все гайды раздела, которые подходят по ключам ИЛИ не относятся к фарам/дворникам/фонарям
+  if (zone.id === 'chya') {
+    const subKws = [
+      ...CAR_ZONES.headlights.keywords,
+      ...CAR_ZONES.wipers.keywords,
+      ...CAR_ZONES.rear_lights.keywords,
+    ];
+    return inCategory.filter((g) => {
+      const text = guideSearchText(g);
+      return zone.keywords.some((kw) => text.includes(kw)) || !subKws.some((kw) => text.includes(kw));
+    });
+  }
+
+  // Для ходовки: общие тормозные/колёсные гайды без привязки к оси показываем на обеих осях
+  if (zone.id === 'front_susp' || zone.id === 'rear_susp') {
+    const otherKws =
+      zone.id === 'front_susp' ? CAR_ZONES.rear_susp.keywords : CAR_ZONES.front_susp.keywords;
+    return inCategory.filter((g) => {
+      const text = guideSearchText(g);
+      const hitsOwn = zone.keywords.some((kw) => text.includes(kw));
+      const hitsOther = otherKws.some((kw) => text.includes(kw));
+      return hitsOwn || !hitsOther;
+    });
+  }
+
+  // 2. Остальные подзоны фильтруем по ключевым словам внутри категории
   return inCategory.filter((g) => {
-    const hay = [
-      g.title,
-      g.warnings,
-      ...g.parts.map((p) => `${p.name} ${p.code || ''}`),
-    ]
-      .join(' ')
-      .toLowerCase();
-    return zone.keywords.some((kw) => hay.includes(kw));
+    const text = guideSearchText(g);
+    return zone.keywords.some((kw) => text.includes(kw));
   });
 }
 
@@ -186,7 +240,7 @@ export function CarBlueprint({ guides, selectedZoneId, onSelectZone }: CarBluepr
                 {/* Задние фонари */}
                 <g className="car-zone" onClick={() => toggleZone('rear_lights')} role="button" tabIndex={0} aria-label="Задние фонари">
                   <polygon points="14,72 26,72 26,88 11,88" style={zoneStyle('rear_lights', 1)} />
-                  <title>Задние фонари и багажник</title>
+                  <title>Задние фонари</title>
                 </g>
 
                 {/* Задний бампер */}
@@ -210,13 +264,13 @@ export function CarBlueprint({ guides, selectedZoneId, onSelectZone }: CarBluepr
                 {/* Двери и кузов */}
                 <g className="car-zone" onClick={() => toggleZone('body')} role="button" tabIndex={0} aria-label="Двери и кузов">
                   <polygon points="115,61 303,61 303,109 139,109 132,90 115,78" style={zoneStyle('body', 1)} />
-                  <title>Кузов, двери и пороги</title>
+                  <title>Кузов, двери и багажник</title>
                 </g>
 
                 {/* Салон и печка */}
-                <g className="car-zone" onClick={() => toggleZone('interior')} role="button" tabIndex={0} aria-label="Салон и печка">
+                <g className="car-zone" onClick={() => toggleZone('interior')} role="button" tabIndex={0} aria-label="Салон и Печка">
                   <polygon points="131,16 239,16 274,50 118,50" style={zoneStyle('interior', 1)} />
-                  <title>Салон, печка и панель</title>
+                  <title>Салон и Печка</title>
                 </g>
 
                 {/* Дворники и лобовое (по контуру) */}
@@ -299,17 +353,17 @@ export function CarBlueprint({ guides, selectedZoneId, onSelectZone }: CarBluepr
 
                 <g className="car-zone" onClick={() => toggleZone('rear_lights')} role="button" tabIndex={0} aria-label="Левый фонарь">
                   <rect x="19" y="73" width="41" height="16" rx="2" style={zoneStyle('rear_lights', 0.7)} />
-                  <title>Задние фонари и багажник</title>
+                  <title>Задние фонари</title>
                 </g>
 
                 <g className="car-zone" onClick={() => toggleZone('rear_lights')} role="button" tabIndex={0} aria-label="Правый фонарь">
                   <rect x="123" y="73" width="41" height="16" rx="2" style={zoneStyle('rear_lights', 0.7)} />
-                  <title>Задние фонари и багажник</title>
+                  <title>Задние фонари</title>
                 </g>
 
                 <g className="car-zone" onClick={() => toggleZone('body')} role="button" tabIndex={0} aria-label="Крышка багажника и кузов">
                   <rect x="64" y="70" width="54" height="21" rx="3" style={zoneStyle('body', 0.7)} />
-                  <title>Кузов и крышка багажника</title>
+                  <title>Кузов, двери и багажник</title>
                 </g>
 
                 <g className="car-zone" onClick={() => toggleZone('bumpers')} role="button" tabIndex={0} aria-label="Задний бампер">
@@ -346,16 +400,16 @@ export function CarBlueprint({ guides, selectedZoneId, onSelectZone }: CarBluepr
                   <title>Выхлоп и топливный бак</title>
                 </g>
 
-                {/* Заднее стекло / салон */}
-                <g className="car-zone" onClick={() => toggleZone('interior')} role="button" tabIndex={0} aria-label="Салон и печка">
-                  <polygon points="70,33 105,28 105,148 70,143" style={zoneStyle('interior', 1)} />
-                  <title>Салон, печка и панель</title>
+                {/* Заднее стекло / багажник (Кузов) */}
+                <g className="car-zone" onClick={() => toggleZone('body')} role="button" tabIndex={0} aria-label="Багажник и кузов">
+                  <polygon points="70,33 105,28 105,148 70,143" style={zoneStyle('body', 1)} />
+                  <title>Кузов, двери и багажник</title>
                 </g>
 
-                {/* Кузов / крыша */}
-                <g className="car-zone" onClick={() => toggleZone('body')} role="button" tabIndex={0} aria-label="Кузов и двери">
-                  <rect x="118" y="24" width="129" height="128" rx="6" style={zoneStyle('body', 1)} />
-                  <title>Кузов, двери и пороги</title>
+                {/* Крыша / салон и печка */}
+                <g className="car-zone" onClick={() => toggleZone('interior')} role="button" tabIndex={0} aria-label="Салон и Печка">
+                  <rect x="118" y="24" width="129" height="128" rx="6" style={zoneStyle('interior', 1)} />
+                  <title>Салон и Печка</title>
                 </g>
 
                 {/* Дворники / лобовое (по контуру стекла) */}
