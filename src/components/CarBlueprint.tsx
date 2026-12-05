@@ -388,51 +388,51 @@ export function CarBlueprint({ guides, selectedZoneId, onSelectZone }: CarBluepr
               <svg viewBox="0 0 435 176" width="100%" style={{ display: 'block', maxHeight: 210 }}>
                 <image href="./vaz-top.png?v=4" x="0" y="0" width="435" height="176" />
 
-                {/* Передний бампер (слева) */}
+                {/* Передний бампер */}
                 <g className="car-zone" onClick={() => toggleZone('bumpers')} role="button" tabIndex={0} aria-label="Передний бампер">
-                  <rect x="14" y="28" width="9" height="120" rx="3" style={zoneStyle('bumpers', 1)} />
+                  <rect x="11" y="28" width="8" height="120" rx="3" style={zoneStyle('bumpers', 1)} />
                   <title>Бампера и обвес</title>
                 </g>
 
-                {/* Движок / Солекс */}
+                {/* Движок / Солекс (весь капот кроме ЧЯ) */}
                 <g className="car-zone" onClick={() => toggleZone('engine')} role="button" tabIndex={0} aria-label="Мотор и Карб">
-                  <rect x="26" y="26" width="94" height="75" rx="6" style={zoneStyle('engine', 1)} />
+                  <polygon points="25,24 114,24 109,88 111,102 74,102 74,152 25,152" style={zoneStyle('engine', 1)} />
                   <title>Движок и Карб</title>
                 </g>
 
                 {/* ЧЯ / электрика */}
                 <g className="car-zone" onClick={() => toggleZone('chya')} role="button" tabIndex={0} aria-label="ЧЯ и проводка">
-                  <rect x="80" y="105" width="40" height="45" rx="5" style={zoneStyle('chya', 1)} />
+                  <polygon points="78,105 116,105 118,150 78,150" style={zoneStyle('chya', 1)} />
                   <title>Электрика, ЧЯ и проводка</title>
                 </g>
 
                 {/* Дворники / лобовое (по контуру стекла) */}
                 <g className="car-zone" onClick={() => toggleZone('wipers')} role="button" tabIndex={0} aria-label="Дворники и лобовое">
-                  <polygon points="181,142 134,153 124,88 134,23 181,34 176,88" style={zoneStyle('wipers', 1)} />
+                  <polygon points="124,88 134,23 181,34 176,88 181,142 134,153" style={zoneStyle('wipers', 1)} />
                   <title>Дворники и лобовое</title>
                 </g>
 
                 {/* Крыша / салон и печка */}
                 <g className="car-zone" onClick={() => toggleZone('interior')} role="button" tabIndex={0} aria-label="Салон и Печка">
-                  <rect x="188" y="24" width="129" height="128" rx="6" style={zoneStyle('interior', 1)} />
+                  <rect x="188" y="24" width="128" height="128" rx="6" style={zoneStyle('interior', 1)} />
                   <title>Салон и Печка</title>
                 </g>
 
-                {/* Заднее стекло / багажник (Кузов) */}
-                <g className="car-zone" onClick={() => toggleZone('body')} role="button" tabIndex={0} aria-label="Багажник и кузов">
-                  <polygon points="365,143 330,148 330,28 365,33" style={zoneStyle('body', 1)} />
+                {/* Заднее стекло (Кузов) */}
+                <g className="car-zone" onClick={() => toggleZone('body')} role="button" tabIndex={0} aria-label="Заднее стекло и кузов">
+                  <polygon points="329,34 363,25 366,88 363,151 329,142 325,88" style={zoneStyle('body', 1)} />
                   <title>Кузов, двери и багажник</title>
                 </g>
 
-                {/* Выхлоп / бак */}
-                <g className="car-zone" onClick={() => toggleZone('exhaust')} role="button" tabIndex={0} aria-label="Бак и выхлоп">
-                  <rect x="371" y="26" width="41" height="124" rx="5" style={zoneStyle('exhaust', 1)} />
-                  <title>Выхлоп и топливный бак</title>
+                {/* Крышка багажника (Кузов) */}
+                <g className="car-zone" onClick={() => toggleZone('body')} role="button" tabIndex={0} aria-label="Крышка багажника">
+                  <polygon points="370,26 412,26 416,88 412,150 370,150" style={zoneStyle('body', 1)} />
+                  <title>Кузов, двери и багажник</title>
                 </g>
 
-                {/* Задний бампер (справа) */}
+                {/* Задний бампер */}
                 <g className="car-zone" onClick={() => toggleZone('bumpers')} role="button" tabIndex={0} aria-label="Задний бампер">
-                  <rect x="415" y="28" width="9" height="120" rx="3" style={zoneStyle('bumpers', 1)} />
+                  <rect x="417" y="28" width="8" height="120" rx="3" style={zoneStyle('bumpers', 1)} />
                   <title>Бампера и обвес</title>
                 </g>
               </svg>
