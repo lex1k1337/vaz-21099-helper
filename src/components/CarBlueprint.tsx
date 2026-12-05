@@ -203,7 +203,7 @@ export function CarBlueprint({ guides, selectedZoneId, onSelectZone }: CarBluepr
 
                 {/* Заднее колесо / ходовка */}
                 <g className="car-zone" onClick={() => toggleZone('rear_susp')} role="button" tabIndex={0} aria-label="Задняя ходовка">
-                  <ellipse cx="106" cy="119" rx="30" ry="27" style={zoneStyle('rear_susp', 1)} />
+                  <circle cx="103.5" cy="119" r="27.5" style={zoneStyle('rear_susp', 1)} />
                   <title>Задняя ходовка и тормоза</title>
                 </g>
 
@@ -233,7 +233,7 @@ export function CarBlueprint({ guides, selectedZoneId, onSelectZone }: CarBluepr
 
                 {/* Переднее колесо / ходовка */}
                 <g className="car-zone" onClick={() => toggleZone('front_susp')} role="button" tabIndex={0} aria-label="Передняя ходовка">
-                  <ellipse cx="347" cy="119" rx="30" ry="27" style={zoneStyle('front_susp', 1)} />
+                  <circle cx="350" cy="119" r="27.5" style={zoneStyle('front_susp', 1)} />
                   <title>Передняя ходовка и тормоза</title>
                 </g>
 
@@ -281,8 +281,8 @@ export function CarBlueprint({ guides, selectedZoneId, onSelectZone }: CarBluepr
                 </g>
 
                 <g className="car-zone" onClick={() => toggleZone('front_susp')} role="button" tabIndex={0} aria-label="Передняя подвеска">
-                  <rect x="16" y="111" width="17" height="36" rx="3" style={zoneStyle('front_susp', 0.7)} />
-                  <rect x="150" y="111" width="17" height="36" rx="3" style={zoneStyle('front_susp', 0.7)} />
+                  <rect x="15" y="114" width="18" height="33" rx="3" style={zoneStyle('front_susp', 0.7)} />
+                  <rect x="150" y="114" width="18" height="33" rx="3" style={zoneStyle('front_susp', 0.7)} />
                   <title>Передняя ходовка и тормоза</title>
                 </g>
               </svg>
