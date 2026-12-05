@@ -115,10 +115,11 @@ export function CarBlueprint({ guides, selectedZoneId, onSelectZone }: CarBluepr
   const zoneStyle = (zoneId: string, scale = 1) => {
     const active = selectedZoneId === zoneId;
     return {
-      fill: active ? 'rgba(249, 115, 22, 0.46)' : 'rgba(249, 115, 22, 0.20)',
-      stroke: active ? '#fb923c' : '#f97316',
-      strokeWidth: (active ? 3.2 : 1.8) * scale,
-      filter: active ? 'drop-shadow(0 0 6px rgba(249, 115, 22, 0.75))' : 'none',
+      fill: 'transparent',
+      pointerEvents: 'all' as const,
+      stroke: active ? '#fb923c' : 'rgba(249, 115, 22, 0.78)',
+      strokeWidth: (active ? 3.2 : 1.7) * scale,
+      filter: active ? 'drop-shadow(0 0 6px rgba(249, 115, 22, 0.85))' : 'none',
       cursor: 'pointer',
       transition: 'all 0.15s ease',
     };
@@ -206,9 +207,9 @@ export function CarBlueprint({ guides, selectedZoneId, onSelectZone }: CarBluepr
                   <title>Салон, печка и панель</title>
                 </g>
 
-                {/* Дворники и лобовое */}
+                {/* Дворники и лобовое (чётко по наклону стекла) */}
                 <g onClick={() => toggleZone('wipers')} role="button" tabIndex={0} aria-label="Дворники и лобовое">
-                  <rect x="350" y="18" width="84" height="62" rx="8" style={zoneStyle('wipers', 1.3)} />
+                  <polygon points="348,18 368,18 450,74 426,74" style={zoneStyle('wipers', 1.3)} />
                   <title>Дворники и лобовое</title>
                 </g>
 
@@ -237,7 +238,7 @@ export function CarBlueprint({ guides, selectedZoneId, onSelectZone }: CarBluepr
                 <image href="./vaz-front.png?v=3" x="0" y="0" width="256" height="222" />
 
                 <g onClick={() => toggleZone('wipers')} role="button" tabIndex={0} aria-label="Дворники и лобовое">
-                  <rect x="34" y="18" width="188" height="58" rx="6" style={zoneStyle('wipers', 0.9)} />
+                  <polygon points="56,20 200,20 222,74 34,74" style={zoneStyle('wipers', 0.9)} />
                   <title>Дворники и лобовое</title>
                 </g>
 
@@ -312,9 +313,9 @@ export function CarBlueprint({ guides, selectedZoneId, onSelectZone }: CarBluepr
                   <title>Кузов, двери и пороги</title>
                 </g>
 
-                {/* Дворники / лобовое */}
+                {/* Дворники / лобовое (по контуру стекла) */}
                 <g onClick={() => toggleZone('wipers')} role="button" tabIndex={0} aria-label="Дворники">
-                  <rect x="356" y="30" width="80" height="188" rx="10" style={zoneStyle('wipers', 1.3)} />
+                  <polygon points="354,46 426,28 442,124 426,220 354,202 362,124" style={zoneStyle('wipers', 1.3)} />
                   <title>Дворники и лобовое</title>
                 </g>
 
